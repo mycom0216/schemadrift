@@ -1,0 +1,12 @@
+[project]
+name = "schemadrift"
+version = "0.1.0"
+description = "SchemaDrift - DB 스키마 마이그레이션 영향도/위험도 분석기"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+schemadrift = "schemadrift.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
