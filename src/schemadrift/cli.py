@@ -31,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     for r in reports:
         print(r.to_markdown() if args.format == "md" else r.to_json())
+    # 지원 형식으로 보고서를 만든 뒤 정책 임계값을 종료 코드로 전달한다. 파일을 읽을 수 없는 오류와 위험 발견은 서로 다른 결과다.
     return 1 if any(r.fails(args.fail_on.upper()) for r in reports) else 0
 
 

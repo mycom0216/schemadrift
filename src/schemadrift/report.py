@@ -25,6 +25,7 @@ class Report:
     def max_severity(self) -> str | None:
         return max((f.severity for f in self.findings), key=RANK.__getitem__, default=None)
 
+    # 표의 표시 순서에 의존하지 않고 심각도 순번으로 임계값을 계산한다. 여러 결과 중 하나만 높아도 CI 수준 기준을 충족한다.
     def fails(self, threshold: str) -> bool:
         return any(RANK[f.severity] >= RANK[threshold] for f in self.findings)
 
