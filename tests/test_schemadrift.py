@@ -54,6 +54,7 @@ class RuleTests(unittest.TestCase):
     def test_not_null_on_new_table_is_ok(self):
         self.assertNotIn("SD003", rules("CREATE TABLE a (id int); ALTER TABLE a ADD COLUMN x int NOT NULL;"))
 
+    # 새 타입만 봐서는 좁아졌는지 알 수 없다. 기존 스키마가 있을 때만 방향을 판정하는 검증이다.
     def test_type_narrowing_needs_baseline(self):
         sql = "ALTER TABLE orders ALTER COLUMN memo TYPE VARCHAR(100);"
         high = [f for f in check_text(sql, baseline_text=BASE).findings if f.rule == "SD004"]
@@ -78,6 +79,7 @@ class RuleTests(unittest.TestCase):
         self.assertEqual([], ok)
         self.assertEqual([], rules("CREATE INDEX i ON orders (a);", baseline_text=BASE))
 
+    # 마이그레이션의 각 명령을 독립 검사하면 뒤에서 추가한 인덱스를 놓친다. 여러 문장이 만든 결과 상태를 대조한다.
     def test_fk_index_missing_and_later_fixed(self):
         self.assertIn("SD006", rules("CREATE TABLE c (id int, oid int REFERENCES o(id));"))
         fixed = "CREATE TABLE c (id int, oid int REFERENCES o(id)); CREATE INDEX i ON c (oid);"
