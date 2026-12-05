@@ -81,6 +81,7 @@ class Analyzer:
         return op.table in self.large and op.table not in self.new
 
     def apply(self, op: Op, emit: bool = True) -> None:
+        # 기준 스키마도 같은 상태 갱신 로직으로 해석하지만, 경고를 기록하는 함수만 끈다. 이전 타입 정보는 다음 마이그레이션 검사에서 재사용한다.
         add = self._add if emit else (lambda *a, **k: None)
         t, st, k = op.table, self._st(op.table), op.kind
         if k == "create_table":
@@ -162,6 +163,7 @@ class Analyzer:
             add("SD009", "LOW", op, f"인덱스 {op.attrs['name']} 삭제: 해당 인덱스를 쓰던 쿼리가 느려질 수 있습니다.",
                 "삭제 전 pg_stat_user_indexes 등으로 사용 이력을 확인하세요.")
 
+    # 외래키 생성 직후에는 경고를 확정하지 않는다. 같은 마이그레이션의 후속 인덱스 생성까지 적용한 최종 상태를 본다.
     def finish(self) -> None:
         for table, col, line, sql in self.pending_fks:
             st = self.state.get(table)
@@ -176,6 +178,7 @@ def analyze(ops: list[Op], large_tables=(), baseline: list[Op] = ()) -> list[Fin
     a = Analyzer(large_tables)
     for op in baseline:
         a.apply(op, emit=False)
+    # 기준에서 읽은 테이블은 이번 변경에서 새로 만든 테이블이 아니다. 기준의 대기 외래키도 지워 현재 변경 신고와 섞이지 않게 한다.
     a.new.clear()
     a.pending_fks.clear()
     for op in ops:

@@ -72,6 +72,7 @@ def split_statements(text: str) -> list[tuple[int, str]]:
     stmts: list[tuple[int, str]] = []
     buf: list[str] = []
     q, line, start = None, 1, None
+    # 주석을 제거한 뒤에도 원본 줄 번호를 유지한다. 인용된 세미콜론은 문장 끝으로 오인하지 않고 닫는 따옴표까지 버퍼에 넣는다.
     for c in strip_comments(text):
         if q:
             buf.append(c)
@@ -108,6 +109,7 @@ def split_top(s: str) -> list[str]:
             depth += 1
         elif c == ")":
             depth -= 1
+        # 괄호 밖 쉼표만 ALTER의 여러 작업이나 CREATE의 컬럼을 나눈다. numeric(10,2)의 쉼표는 타입 내부 값으로 남긴다.
         elif c == "," and depth == 0:
             parts.append("".join(cur))
             cur = []
@@ -255,6 +257,7 @@ def _alter_action(table: str, action: str, line: int, sql: str) -> list[Op]:
     return []
 
 
+# 정규식으로 지원하는 DDL만 중간 표현 Op로 변환한다. DB에 SQL을 보내지 않으며, Op가 없다는 사실은 임의 SQL이 안전하다는 보장이 아니다.
 def parse_sql(text: str) -> list[Op]:
     ops: list[Op] = []
     I, S = re.I, re.S
