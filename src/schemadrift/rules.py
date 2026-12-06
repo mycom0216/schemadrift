@@ -45,6 +45,8 @@ def _str_size(t: dict) -> int:
     return INF if t["name"] == "text" or t["p"] is None else t["p"]
 
 
+# 데이터 타입 변경은 단순 문자열 비교만으로 판단하지 않습니다. 저장할 수 있는 값의 범위가 넓어지는지 좁아지는지가 중요합니다.
+# 한 단계의 변경과 변경 이력 전체에서 최종 상태를 계산하는 단계를 나눠 읽으세요.
 def classify_change(old: dict, new: dict) -> str:
     """'narrow' | 'same' | 'widen' | 'incompatible'"""
     on, nn = old["name"], new["name"]
